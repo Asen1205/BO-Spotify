@@ -1,4 +1,5 @@
 import io
+import os
 from getpass import getpass
 from pathlib import Path
 
@@ -10,7 +11,8 @@ MUSIC_CSV = ROOT / "data" / "Music Info.csv"
 HISTORY_CSV = ROOT / "data" / "User Listening History.csv"
 SCHEMA = Path(__file__).resolve().parent / "schema.sql"
 
-MAX_HISTORY_ROWS = 2_000_000   # raise later once everything works
+# Set the MAX_HISTORY_ROWS environment variable to load fewer rows (e.g. for Render)
+MAX_HISTORY_ROWS = int(os.environ.get("MAX_HISTORY_ROWS", 2_000_000))
 CHUNK = 200_000
 
 TRACK_COLS = [
@@ -39,12 +41,20 @@ def check_columns(actual, expected, name):
         )
 
 
-def main():
+def connect():
+    """Use DATABASE_URL (Render) if set, otherwise ask for the local password."""
+    dsn = os.environ.get("DATABASE_URL")
+    if dsn:
+        return psycopg2.connect(dsn)
     password = getpass("PostgreSQL password: ")
-    conn = psycopg2.connect(
+    return psycopg2.connect(
         dbname="music", user="postgres", password=password,
         host="localhost", port=5432,
     )
+
+
+def main():
+    conn = connect()
     cur = conn.cursor()
 
     cur.execute(SCHEMA.read_text(encoding="utf-8"))

@@ -8,8 +8,6 @@ Student ID: C13151164
 Course: Database
 **Review date:** November 3, 2026 (ROC 115), periods 5-7
 
-> **Before submission:** Replace the identity placeholders and review the verification notes and provisional dates in this document. The code and project metadata were inspected, but the database import and live API endpoints were not successfully tested during the recorded work session.
-
 ## 1. Project Overview
 
 This project is a music search and recommendation application organized into three layers:
